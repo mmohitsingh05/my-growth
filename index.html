@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Growth Tracker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f3ef 0%, #e8e3d8 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 50px;
+            box-shadow: 0 30px 90px rgba(139, 116, 86, 0.15);
+            border: 1px solid rgba(139, 116, 86, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #d4a574, #b8956a);
+            border-radius: 2px;
+        }
+
+        h1 {
+            color: #8b7456;
+            margin-bottom: 12px;
+            font-size: 3em;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: #a89580;
+            font-size: 1.15em;
+            font-weight: 500;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f9f7f4 0%, #f0ebe3 100%);
+            padding: 32px;
+            border-radius: 24px;
+            border: 2px solid rgba(139, 116, 86, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #d4a574, #b8956a);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(139, 116, 86, 0.2);
+            border-color: #d4a574;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-icon {
+            font-size: 2.5em;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .stat-value {
+            font-size: 3em;
+            font-weight: 800;
+            margin: 16px 0;
+            color: #8b7456;
+            letter-spacing: -2px;
+        }
+
+        .stat-label {
+            font-size: 0.95em;
+            color: #a89580;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-section {
+            background: linear-gradient(135deg, #f5f1ea 0%, #ebe5db 100%);
+            padding: 40px;
+            border-radius: 24px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(139, 116, 86, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            color: #8b7456;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-field {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #8b7456;
+            font-weight: 600;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid rgba(139, 116, 86, 0.2);
+            border-radius: 16px;
+            font-size: 1.05em;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+            background: white;
+            color: #5a4a3a;
+            font-weight: 500;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #d4a574;
+            box-shadow: 0 0 0 4px rgba(212, 165, 116, 0.1);
+        }
+
+        button {
+            padding: 16px 36px;
+            background: linear-gradient(135deg, #d4a574 0%, #b8956a 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.05em;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 8px 24px rgba(139, 116, 86, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(139, 116, 86, 0.4);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .chart-container {
+            background: linear-gradient(135deg, #ffffff 0%, #faf8f5 100%);
+            padding: 40px;
+            border-radius: 24px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(139, 116, 86, 0.1);
+            box-shadow: 0 8px 24px rgba(139, 116, 86, 0.08);
+        }
+
+        .records-section {
+            background: linear-gradient(135deg, #ffffff 0%, #faf8f5 100%);
+            padding: 40px;
+            border-radius: 24px;
+            border: 2px solid rgba(139, 116, 86, 0.1);
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .records-header h2 {
+            font-size: 1.8em;
+            color: #8b7456;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .clear-btn {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #e0a080 0%, #c8886a 100%);
+            font-size: 0.95em;
+            box-shadow: 0 6px 20px rgba(224, 160, 128, 0.3);
+        }
+
+        .record-item {
+            background: white;
+            padding: 24px 28px;
+            margin-bottom: 16px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 16px rgba(139, 116, 86, 0.08);
+            border: 2px solid rgba(139, 116, 86, 0.08);
+            transition: all 0.3s;
+        }
+
+        .record-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 24px rgba(139, 116, 86, 0.15);
+            border-color: #d4a574;
+        }
+
+        .record-date {
+            font-weight: 700;
+            color: #8b7456;
+            font-size: 1.05em;
+        }
+
+        .record-hours {
+            font-size: 1.5em;
+            font-weight: 800;
+            color: #d4a574;
+            letter-spacing: -1px;
+        }
+
+        .delete-btn {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #e0a080 0%, #c8886a 100%);
+            font-size: 0.85em;
+            box-shadow: 0 4px 12px rgba(224, 160, 128, 0.3);
+        }
+
+        .no-records {
+            text-align: center;
+            color: #a89580;
+            padding: 60px 40px;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .no-records-icon {
+            font-size: 4em;
+            margin-bottom: 16px;
+            display: block;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 24px;
+            }
+
+            h1 {
+                font-size: 2.2em;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .form-field {
+                width: 100%;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .records-header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: stretch;
+            }
+
+            .clear-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Study Growth Tracker</h1>
+            <p class="subtitle">Track your dedication, visualize your progress</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon">⏱️</span>
+                <div class="stat-label">Total Hours</div>
+                <div class="stat-value" id="totalHours">0</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📅</span>
+                <div class="stat-label">Total Days</div>
+                <div class="stat-value" id="totalDays">0</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📊</span>
+                <div class="stat-label">Daily Average</div>
+                <div class="stat-value" id="avgHours">0</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🏆</span>
+                <div class="stat-label">Best Day</div>
+                <div class="stat-value" id="bestDay">0h</div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <div class="section-title">
+                <span>➕</span> Add Study Record
+            </div>
+            <div class="input-group">
+                <div class="form-field">
+                    <label for="dateInput">Date</label>
+                    <input type="date" id="dateInput">
+                </div>
+                <div class="form-field">
+                    <label for="hoursInput">Study Hours</label>
+                    <input type="number" id="hoursInput" min="0" max="24" step="0.5" placeholder="e.g., 5.5">
+                </div>
+                <button onclick="addStudyRecord()">Add Record</button>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="studyChart"></canvas>
+        </div>
+
+        <div class="records-section">
+            <div class="records-header">
+                <h2><span>📋</span> Study Records</h2>
+                <button class="clear-btn" onclick="clearAllRecords()">Clear All</button>
+            </div>
+            <div id="recordsList"></div>
+        </div>
+    </div>
+
+    <script>
+        let studyData = [];
+        let chart = null;
+
+        document.getElementById('dateInput').valueAsDate = new Date();
+
+        function addStudyRecord() {
+            const date = document.getElementById('dateInput').value;
+            const hours = parseFloat(document.getElementById('hoursInput').value);
+
+            if (!date || !hours || hours < 0) {
+                alert('Please enter a valid date and hours!');
+                return;
+            }
+
+            const existingIndex = studyData.findIndex(item => item.date === date);
+            
+            if (existingIndex !== -1) {
+                studyData[existingIndex].hours = hours;
+            } else {
+                studyData.push({ date, hours });
+            }
+
+            studyData.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            document.getElementById('hoursInput').value = '';
+            
+            updateDisplay();
+        }
+
+        function deleteRecord(date) {
+            studyData = studyData.filter(item => item.date !== date);
+            updateDisplay();
+        }
+
+        function clearAllRecords() {
+            if (confirm('Are you sure you want to delete all records?')) {
+                studyData = [];
+                updateDisplay();
+            }
+        }
+
+        function updateDisplay() {
+            updateStats();
+            updateChart();
+            updateRecordsList();
+        }
+
+        function updateStats() {
+            const totalHours = studyData.reduce((sum, item) => sum + item.hours, 0);
+            const totalDays = studyData.length;
+            const avgHours = totalDays > 0 ? (totalHours / totalDays).toFixed(1) : 0;
+            const bestDay = studyData.length > 0 ? Math.max(...studyData.map(item => item.hours)) : 0;
+
+            document.getElementById('totalHours').textContent = totalHours.toFixed(1);
+            document.getElementById('totalDays').textContent = totalDays;
+            document.getElementById('avgHours').textContent = avgHours;
+            document.getElementById('bestDay').textContent = bestDay + 'h';
+        }
+
+        function updateChart() {
+            const ctx = document.getElementById('studyChart').getContext('2d');
+            
+            if (chart) {
+                chart.destroy();
+            }
+
+            const labels = studyData.map(item => {
+                const d = new Date(item.date);
+                return d.toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
+            });
+
+            const data = studyData.map(item => item.hours);
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(212, 165, 116, 0.3)');
+            gradient.addColorStop(1, 'rgba(212, 165, 116, 0.01)');
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Study Hours',
+                        data: data,
+                        borderColor: '#d4a574',
+                        backgroundColor: gradient,
+                        borderWidth: 4,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#d4a574',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 3,
+                        pointRadius: 7,
+                        pointHoverRadius: 10,
+                        pointHoverBackgroundColor: '#b8956a',
+                        pointHoverBorderWidth: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '📈 Your Study Progress Journey',
+                            font: {
+                                size: 22,
+                                weight: '800',
+                                family: 'Inter'
+                            },
+                            color: '#8b7456',
+                            padding: {
+                                bottom: 30
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Hours',
+                                font: {
+                                    size: 14,
+                                    weight: '700',
+                                    family: 'Inter'
+                                },
+                                color: '#8b7456'
+                            },
+                            grid: {
+                                color: 'rgba(139, 116, 86, 0.1)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#a89580',
+                                font: {
+                                    weight: '600'
+                                }
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date',
+                                font: {
+                                    size: 14,
+                                    weight: '700',
+                                    family: 'Inter'
+                                },
+                                color: '#8b7456'
+                            },
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#a89580',
+                                font: {
+                                    weight: '600'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRecordsList() {
+            const recordsList = document.getElementById('recordsList');
+            
+            if (studyData.length === 0) {
+                recordsList.innerHTML = `
+                    <div class="no-records">
+                        <span class="no-records-icon">📝</span>
+                        <div>No records yet. Add your first study session! 🎯</div>
+                    </div>
+                `;
+                return;
+            }
+
+            recordsList.innerHTML = studyData.map(item => {
+                const date = new Date(item.date);
+                const formattedDate = date.toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+
+                return `
+                    <div class="record-item">
+                        <div class="record-date">${formattedDate}</div>
+                        <div class="record-hours">${item.hours}h</div>
+                        <button class="delete-btn" onclick="deleteRecord('${item.date}')">Delete</button>
+                    </div>
+                `;
+            }).reverse().join('');
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
